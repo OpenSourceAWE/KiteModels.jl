@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Bart van de Lint
+# SPDX-License-Identifier: MIT
+
+# Read from the default branch by mergegate, the GitHub App that rates each pull request's impact
+# as Low, Medium, High or Gate. Everything not set here keeps mergegate's defaults.
+
+auto_merge = ["Low", "Medium"]  # tiers whose pull requests merge on their own once reviewed clean and passing every check
+auto_merge_authors = ["1-Bort-1"]  # GitHub logins whose pull requests may merge on their own
