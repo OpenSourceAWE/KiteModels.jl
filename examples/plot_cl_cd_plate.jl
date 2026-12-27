@@ -17,7 +17,7 @@ using Pkg
 if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
     Pkg.activate(@__DIR__)
 end
-using LaTeXStrings, MakieControlPlots
+using LaTeXStrings, MakieControlPlotsClient
 
 set.v_wind = 14.0 # 25
 kcu::KCU = KCU(set)

@@ -85,7 +85,7 @@ Settings are in `data/` as YAML files. Key sections:
 
 - **OrdinaryDiffEqBDF/Sundials**: ODE solvers
 - **KiteUtils**: Settings, state types, utilities
-- **MakieControlPlots**: Plotting used directly in example scripts
+- **MakieControlPlotsClient**: Plotting in the scripts in `examples`, in a separate process; the scripts in `examples_3d` use **MakieControlPlots**
 
 ## Testing Notes
 

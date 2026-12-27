@@ -19,7 +19,7 @@ using Pkg
 if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
     Pkg.activate(@__DIR__)
 end
-using MakieControlPlots
+using MakieControlPlotsClient
 
 set.abs_tol=0.00006
 set.rel_tol=0.000001

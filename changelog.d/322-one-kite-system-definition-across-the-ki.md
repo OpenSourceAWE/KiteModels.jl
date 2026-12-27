@@ -8,4 +8,4 @@ SPDX-License-Identifier: MIT
 - KiteGeometry is re-exported.
 
 ### Changed
-- BREAKING: a script that does `using KiteModels` together with `using GLMakie` or `using GeometryBasics` now finds `Point` ambiguous, and writes `Point3f` or `KiteGeometry.Point` instead.
+- BREAKING: a script that does `using KiteModels` together with `using GLMakie` or `using GeometryBasics` now finds `Point` ambiguous, and writes `Point3f` or `KiteGeometry.Point` instead. The same holds for `Winch` together with `using KiteControllers` or `using WinchControllers`; write `KiteControllers.Winch` or `KiteGeometry.Winch`.

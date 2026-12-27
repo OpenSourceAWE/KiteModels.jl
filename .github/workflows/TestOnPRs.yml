@@ -21,7 +21,9 @@ jobs:
     uses: ./.github/workflows/ReusableTest.yml
     with:
       os: ubuntu-latest
-      version: "1"
+      # 1.14 has no release yet: take its release candidate
+      version: "1.14"
+      prerelease: true
       arch: x64
       allow_failure: false
       run_codecov: true

@@ -2,6 +2,27 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
+### Unreleased
+#### Added
+- Support for Julia 1.14, including the optimized build, the juliaup channel `1.14+opt`: a default manifest
+  for Julia 1.14, which both channels share, and a CI job. `bin/install -i` and
+  `bin/update_default_manifests` find a version that is only installed as `<version>+opt`
+#### Changed
+- Julia 1.13 or newer is required; Julia 1.12 is no longer supported, because MakieControlPlotsClient needs 1.13
+- The scripts in `examples` use MakieControlPlotsClient, which plots in a separate process, so that Makie is
+  not loaded in the process of the simulation. This process needs its own environment, once per Julia
+  version; `bin/install` and `KiteModels.install_examples()` create it. The scripts in `examples_3d` still use
+  MakieControlPlots, because KiteViewers loads Makie anyway
+#### Fixed
+- `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
+  both were installed
+- `bin/create_sys_image --version` used the default Julia instead of the requested one in its last step
+- The unit damping and the unit spring constant of the tether in `data/settings.yaml` were ignored, because
+  the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the
+  same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own
+  copies of `settings.yaml`, too, otherwise changes of these values have no effect
+- KPS4: on Julia 1.14, each time step allocated 32 bytes per spring for each evaluation of the residual
+
 ### KiteModels v0.13.2 2026-10-29
 #### Added
 - `winch_model: "MatlabMachine"` (KPS3 and KPS4): the model of the asynchronous machine,
