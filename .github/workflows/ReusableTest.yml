@@ -52,6 +52,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: julia-actions/setup-julia@v3
+        id: julia
         with:
           version: ${{ inputs.version }}
           arch: ${{ inputs.arch }}
@@ -59,7 +60,22 @@ jobs:
       - name: Show the processor
         shell: bash
         run: julia -e 'println(Sys.cpu_info()[1].model, ", ", Sys.CPU_NAME, ", target ", ENV["JULIA_CPU_TARGET"])'
+      # Code coverage needs its own compiled files. The coverage job of Test.yml compiles them with the
+      # same settings and saves them on main. They are only read here, because saving another 2 GB for
+      # each pull request would push the caches of main out of the 10 GB that GitHub keeps
+      - name: Restore the cache of the coverage job of Test.yml
+        if: ${{ inputs.run_codecov }}
+        uses: actions/cache/restore@v6
+        continue-on-error: true
+        with:
+          path: |
+            ~/.julia/artifacts
+            ~/.julia/compiled
+            ~/.julia/packages
+          key: julia-coverage;cpu=common;os=${{ runner.os }};arch=${{ runner.arch }};julia=${{ steps.julia.outputs.julia-version }};${{ hashFiles('Manifest-v*.toml.default', '**/Project.toml') }}
+          restore-keys: julia-coverage;cpu=common;os=${{ runner.os }};arch=${{ runner.arch }};julia=${{ steps.julia.outputs.julia-version }};
       - name: Use Julia cache
+        if: ${{ !inputs.run_codecov }}
         uses: julia-actions/cache@v3
         continue-on-error: true
         with:
