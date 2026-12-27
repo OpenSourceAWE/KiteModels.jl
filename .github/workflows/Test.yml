@@ -12,6 +12,11 @@ jobs:
     name: Julia ${{ matrix.version }} - ${{ matrix.os }} - ${{ matrix.arch }} - ${{ github.event_name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 80
+    env:
+      # The runners have different processors, and code compiled for one of them may be rejected on
+      # another. Compile the packages for a processor that all of them support, so that the cached
+      # code can be reused; `cpu=common` in the cache names keeps older caches out
+      JULIA_CPU_TARGET: ${{ matrix.arch == 'aarch64' && 'apple-m1' || 'haswell,-rdrnd' }}
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +52,9 @@ jobs:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
           include-all-prereleases: ${{ matrix.prerelease == true }}
+      - name: Show the processor
+        shell: bash
+        run: julia -e 'println(Sys.cpu_info()[1].model, ", ", Sys.CPU_NAME, ", target ", ENV["JULIA_CPU_TARGET"])'
           
       - name: Prepare version-specific manifest
         shell: bash
@@ -70,6 +78,7 @@ jobs:
       - uses: julia-actions/cache@v3
         continue-on-error: true
         with:
+          cache-name: julia-cache;workflow=${{ github.workflow }};job=${{ github.job }};cpu=common
           # packing the many small files of the compiled cache takes about 30 min on Windows
           cache-compiled: ${{ runner.os != 'Windows' }}
       - uses: julia-actions/julia-buildpkg@v1
