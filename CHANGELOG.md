@@ -11,6 +11,10 @@ SPDX-License-Identifier: MIT
 - `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
   both were installed
 - `bin/create_sys_image --version` used the default Julia instead of the requested one in its last step
+- The unit damping and the unit spring constant of the tether in `data/settings.yaml` were ignored, because
+  the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the
+  same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own
+  copies of `settings.yaml`, too, otherwise changes of these values have no effect
 
 ### KiteModels v0.13.2 2026-10-29
 #### Added
