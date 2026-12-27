@@ -9,9 +9,9 @@ name: Clean caches
 
 on:
   workflow_run:
+    # no branch filter: the runs of tags leave caches behind, too
     workflows: [Test, Test macOS, Docs]
     types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
