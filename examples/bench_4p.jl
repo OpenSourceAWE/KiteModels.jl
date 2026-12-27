@@ -14,7 +14,7 @@ if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != 
     Pkg.activate(@__DIR__)
 end
 
-using MakieControlPlots
+using MakieControlPlotsClient
 
 set::Settings = deepcopy(load_settings("system.yaml"))
 

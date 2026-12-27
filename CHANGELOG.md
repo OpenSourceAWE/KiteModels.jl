@@ -7,6 +7,12 @@ SPDX-License-Identifier: MIT
 - Support for Julia 1.14, including the optimized build, the juliaup channel `1.14+opt`: a default manifest
   for Julia 1.14, which both channels share, and a CI job. `bin/install -i` and
   `bin/update_default_manifests` find a version that is only installed as `<version>+opt`
+#### Changed
+- Julia 1.13 or newer is required; Julia 1.12 is no longer supported, because MakieControlPlotsClient needs 1.13
+- The scripts in `examples` use MakieControlPlotsClient, which plots in a separate process, so that Makie is
+  not loaded in the process of the simulation. This process needs its own environment, once per Julia
+  version; `bin/install` and `KiteModels.install_examples()` create it. The scripts in `examples_3d` still use
+  MakieControlPlots, because KiteViewers loads Makie anyway
 #### Fixed
 - `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
   both were installed

@@ -125,10 +125,10 @@ if ! command -v juliaup &> /dev/null; then
     exit 1
 fi
 
-# if julia is not installed, install Julia 1.12
+# if julia is not installed, install Julia 1.13
 if ! command -v julia &> /dev/null; then
-    juliaup add 1.12
-    juliaup default 1.12
+    juliaup add 1.13
+    juliaup default 1.13
 fi
 
 $JULIA_CMD --startup-file=no --project -e "using Pkg; Pkg.instantiate();"
@@ -242,8 +242,8 @@ run_precompile "--project"
 rm LocalPreferences.toml
 echo "Precompiling package KiteModels..."
 $JULIA_CMD --startup-file=no --project -J $SOFILE -e "using KiteModels, KitePodModels, KiteUtils"
-echo "Precompiling package MakieControlPlots ..."
-$JULIA_CMD --startup-file=no --project=examples -J $SOFILE -e "using MakieControlPlots, KiteModels"
+echo "Precompiling package MakieControlPlotsClient ..."
+$JULIA_CMD --startup-file=no --project=examples -J $SOFILE -e "using MakieControlPlotsClient, KiteModels"
 # On Linux, suppress known-harmless Julia extension loading warnings (e.g. DistributionsTestExt).
 # The error spans multiple lines (┌ Error: ... │ ... └ @ Base), so use sed range deletion.
 if [[ "$(uname -s)" == "Linux" ]]; then

@@ -34,6 +34,8 @@ Make this checkout ready to use with the tested package versions:
     is only used by bin/create_sys_image while it builds the system image
   - resolve, instantiate and precompile the package and the examples; this
     repository has two examples environments, examples and examples_3d
+  - install or update the environment of the separate process that shows the plots
+    of the examples, makiecontrolplots-client-v<version> in the Julia depot
 
 Without parameters nothing is asked and nothing outside the repository is changed,
 except that packages and precompiled files are added to the Julia depot.
@@ -219,7 +221,7 @@ if $interactive; then
         fi
     fi
 
-    # The global environment is the default one, e.g. ~/.julia/environments/v1.12
+    # The global environment is the default one, e.g. ~/.julia/environments/v1.13
     if ! julia --startup-file=no -e 'using Pkg; Pkg.activate(; io=devnull)
             exit(haskey(Pkg.project().dependencies, "Revise") ? 0 : 1)' &> /dev/null &&
             ask y "Install Revise in the global environment of Julia $(active_julia)?"; then
@@ -310,6 +312,8 @@ install_env() {
 install_env .
 install_env examples
 install_env examples_3d
+echo "Installing the environment of the plot process of the examples ..."
+julia --startup-file=no --project=examples -e 'using MakieControlPlotsClient; install_worker()'
 if $install_revise; then
     echo "Adding Revise to the global environment ..."
     julia --startup-file=no -e 'using Pkg; Pkg.activate(); Pkg.add("Revise")'
