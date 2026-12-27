@@ -33,7 +33,7 @@ while [[ $# -gt 0 ]]; do
             echo "Invalid parameter! Use:"
             echo "./create_sys_image"
             echo "or"
-            echo "./create_sys_image --version 1.x"
+            echo "./create_sys_image --version 1.x (or a channel such as 1.14+opt)"
             echo "or"
             echo "./create_sys_image -y"
             echo "or"
@@ -249,5 +249,5 @@ $JULIA_CMD --startup-file=no --project=examples -J $SOFILE -e "using MakieContro
 if [[ "$(uname -s)" == "Linux" ]]; then
     exec 2> >(sed '/Error during loading of extension DistributionsTestExt/,/^└/d' >&2)
 fi
-julia --project=docs -J $SOFILE -e "using LiveServer, Documenter, Pkg; Pkg.instantiate()"
+$JULIA_CMD --project=docs -J $SOFILE -e "using LiveServer, Documenter, Pkg; Pkg.instantiate()"
 
