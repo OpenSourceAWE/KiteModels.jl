@@ -7,12 +7,16 @@ SPDX-License-Identifier: MIT
 - Support for Julia 1.14, including the optimized build, the juliaup channel `1.14+opt`: a default manifest
   for Julia 1.14, which both channels share, and a CI job. `bin/install -i` and
   `bin/update_default_manifests` find a version that is only installed as `<version>+opt`
+- `system_definition(s)` builds a KiteGeometry `SystemDefinition` of a KPS3 or KPS4 model: its points, the springs it integrates as segments, the tether and the winch. Each segment names a `linear` material that holds its density and Young's modulus. KPS4's kite springs are named `bridle_i` where they end at the KCU and `strut_i` where they join two kite points.
+- `save_log(logger, system_definition(s), name)` stores that definition in the log, and `KiteGeometry.definition(load_log(name))` reads it back.
+- KiteGeometry is re-exported.
 #### Changed
 - Julia 1.13 or newer is required; Julia 1.12 is no longer supported, because MakieControlPlotsClient needs 1.13
 - The scripts in `examples` use MakieControlPlotsClient, which plots in a separate process, so that Makie is
   not loaded in the process of the simulation. This process needs its own environment, once per Julia
   version; `bin/install` and `KiteModels.install_examples()` create it. The scripts in `examples_3d` still use
   MakieControlPlots, because KiteViewers loads Makie anyway
+- BREAKING: a script that does `using KiteModels` together with `using GLMakie` or `using GeometryBasics` now finds `Point` ambiguous, and writes `Point3f` or `KiteGeometry.Point` instead. The same holds for `Winch` together with `using KiteControllers` or `using WinchControllers`; write `KiteControllers.Winch` or `KiteGeometry.Winch`.
 #### Fixed
 - `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
   both were installed
