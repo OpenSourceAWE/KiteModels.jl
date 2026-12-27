@@ -33,6 +33,12 @@ jobs:
             arch: aarch64
             version: 1
             build_is_production_build: true
+          # 1.14 has no release yet: `prerelease` lets setup-julia take its release candidate
+          - os: ubuntu-latest
+            arch: x64
+            version: '1.14'
+            build_is_production_build: true
+            prerelease: true
     steps:
       - uses: actions/checkout@v7
       
@@ -40,6 +46,7 @@ jobs:
         with:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
+          include-all-prereleases: ${{ matrix.prerelease == true }}
           
       - name: Prepare version-specific manifest
         shell: bash
