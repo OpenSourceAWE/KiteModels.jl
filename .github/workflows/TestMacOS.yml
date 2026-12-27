@@ -17,7 +17,9 @@ jobs:
     uses: ./.github/workflows/ReusableTest.yml
     with:
       os: macOS-latest
-      version: "1"
+      # 1.14 has no release yet: take its release candidate
+      version: "1.14"
+      prerelease: true
       arch: aarch64
     secrets:
       codecov_token: ${{ secrets.CODECOV_TOKEN }}

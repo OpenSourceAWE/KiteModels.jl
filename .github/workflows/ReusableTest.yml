@@ -7,6 +7,11 @@ on:
         required: false
         type: string
         default: "1"
+      prerelease:
+        description: Also accept a pre-release of this Julia version
+        required: false
+        type: boolean
+        default: false
       os:
         required: false
         type: string
@@ -50,6 +55,7 @@ jobs:
         with:
           version: ${{ inputs.version }}
           arch: ${{ inputs.arch }}
+          include-all-prereleases: ${{ inputs.prerelease }}
       - name: Show the processor
         shell: bash
         run: julia -e 'println(Sys.cpu_info()[1].model, ", ", Sys.CPU_NAME, ", target ", ENV["JULIA_CPU_TARGET"])'
