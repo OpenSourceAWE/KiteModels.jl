@@ -17,6 +17,7 @@ SPDX-License-Identifier: MIT
   version; `bin/install` and `KiteModels.install_examples()` create it. The scripts in `examples_3d` still use
   MakieControlPlots, because KiteViewers loads Makie anyway
 - BREAKING: a script that does `using KiteModels` together with `using GLMakie` or `using GeometryBasics` now finds `Point` ambiguous, and writes `Point3f` or `KiteGeometry.Point` instead. The same holds for `Winch` together with `using KiteControllers` or `using WinchControllers`; write `KiteControllers.Winch` or `KiteGeometry.Winch`.
+- BREAKING: KPS3 and KPS4 read the positions and velocities of the particles from the state of the integrator. After `next_step!`, `s.pos`, `s.vel`, `s.vel_kite` and every getter built on them (`pos_kite`, `calc_elevation`, `tether_length`, `unstretched_length`, `reel_out_speed`, `SysState`, …) give the accepted state of the time step instead of the last state the solver tried. Before `init!` and after `find_steady_state!` they give the state of `init`, `find_steady_state!` or the last call of `residual!`. `s.pos`, `s.vel` and `s.vel_kite` are read-only now; KPS3 gains `s.vel`.
 #### Fixed
 - `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
   both were installed
@@ -26,6 +27,7 @@ SPDX-License-Identifier: MIT
   same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own
   copies of `settings.yaml`, too, otherwise changes of these values have no effect
 - KPS4: on Julia 1.14, each time step allocated 32 bytes per spring for each evaluation of the residual
+- KPS3: the elevation of the kite used for the correction of the steering by gravity is that of the state the residual is evaluated for, not that of the previous call of the residual. The results change noticeably when the kite is steered, by some meters after 50 s in one test, and are closer to those with much stricter solver tolerances.
 
 ### KiteModels v0.13.2 2026-10-29
 #### Added
