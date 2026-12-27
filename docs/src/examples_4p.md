@@ -53,10 +53,10 @@ for i in 1:length(kps.pos)
 end
 ```
 
-And finally, we plot the position of the particles in the x-z plane. If MakieControlPlots is not yet installed, you can add it with ```using Pkg; Pkg.add("MakieControlPlots")``` before running the script.
+And finally, we plot the position of the particles in the x-z plane. The package MakieControlPlotsClient, which shows the plots in a separate process, was installed by `install_examples()`.
 
 ```julia
-using MakieControlPlots
+using MakieControlPlotsClient
 plot(x,z, xlabel="x [m]", ylabel="z [m]", scatter=true)
 ```
 

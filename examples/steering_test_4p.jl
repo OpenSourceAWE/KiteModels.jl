@@ -52,7 +52,7 @@ if PLOT
     if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
         Pkg.activate(@__DIR__)
     end
-    using MakieControlPlots, StatsBase
+    using MakieControlPlotsClient, StatsBase
 end
 
 function simulate(integrator, steps; plot=false)

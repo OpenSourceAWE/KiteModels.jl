@@ -142,6 +142,7 @@ msg = String[]
     # Julia 1.11 on Desktop, branch perf2: 835..899 ns on June 15, 2025 after 13:12
     # Julia 1.11 on Desktop: 944..947 ns on March 2, 2026
     # Julia 1.12 on Desktop: 1125..1128 ns on March 2, 2026
+    # Julia 1.13 on Laptop: 1067..1134 ns on Nov 7, 2026
 
 end
 printstyled("Benchmark results for KPS4:\n"; bold = true)

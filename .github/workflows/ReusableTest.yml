@@ -7,6 +7,11 @@ on:
         required: false
         type: string
         default: "1"
+      prerelease:
+        description: Also accept a pre-release of this Julia version
+        required: false
+        type: boolean
+        default: false
       os:
         required: false
         type: string
@@ -37,6 +42,11 @@ jobs:
     runs-on: ${{ inputs.os }}
     timeout-minutes: 80
     continue-on-error: ${{ inputs.allow_failure }}
+    env:
+      # The runners have different processors, and code compiled for one of them may be rejected on
+      # another. Compile the packages for a processor that all of them support, so that the cached
+      # code can be reused; `cpu=common` in the cache names keeps older caches out
+      JULIA_CPU_TARGET: ${{ inputs.arch == 'aarch64' && 'apple-m1' || 'haswell,-rdrnd' }}
 
     steps:
       - uses: actions/checkout@v7
@@ -45,9 +55,15 @@ jobs:
         with:
           version: ${{ inputs.version }}
           arch: ${{ inputs.arch }}
+          include-all-prereleases: ${{ inputs.prerelease }}
+      - name: Show the processor
+        shell: bash
+        run: julia -e 'println(Sys.cpu_info()[1].model, ", ", Sys.CPU_NAME, ", target ", ENV["JULIA_CPU_TARGET"])'
       - name: Use Julia cache
         uses: julia-actions/cache@v3
         continue-on-error: true
+        with:
+          cache-name: julia-cache;workflow=${{ github.workflow }};job=${{ github.job }};cpu=common
       - name: Prepare version-specific manifest
         shell: bash
         run: |

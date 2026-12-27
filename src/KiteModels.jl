@@ -1536,8 +1536,11 @@ function install_examples(add_packages=true)
     copy_bin()
     copy_model_settings()
     if add_packages
-        Pkg.add(["KiteUtils", "KitePodModels", "WinchModels", "MakieControlPlots",
+        Pkg.add(["KiteUtils", "KitePodModels", "WinchModels", "MakieControlPlotsClient",
                  "LaTeXStrings", "StatsBase", "Timers", "Rotations"])
+        # the examples plot in a separate process, which has its own environment
+        code = "using MakieControlPlotsClient; install_worker()"
+        run(`$(Base.julia_cmd()[1]) --startup-file=no --project=$(Base.active_project()) -e $code`)
     end
 end
 
