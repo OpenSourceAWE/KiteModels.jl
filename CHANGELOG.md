@@ -21,6 +21,7 @@ SPDX-License-Identifier: MIT
   the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the
   same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own
   copies of `settings.yaml`, too, otherwise changes of these values have no effect
+- KPS4: on Julia 1.14, each time step allocated 32 bytes per spring for each evaluation of the residual
 
 ### KiteModels v0.13.2 2026-10-29
 #### Added

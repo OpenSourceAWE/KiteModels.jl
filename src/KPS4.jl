@@ -375,6 +375,8 @@ and distribute it equally on the two particles, that are attached to the segment
 The result is stored in the array s.forces.
 """
 @inline function calc_particle_forces!(s::KPS4, pos1, pos2, vel1, vel2, spring, segments, d_tether, rho, i)
+    # immutable copies, so that no intermediate vector is allocated on the heap
+    pos1, pos2, vel1, vel2 = SVec3(pos1), SVec3(pos2), SVec3(vel1), SVec3(vel2)
     segment = pos1 - pos2
     rel_vel = vel1 - vel2
     av_vel = 0.5 * (vel1 + vel2)
