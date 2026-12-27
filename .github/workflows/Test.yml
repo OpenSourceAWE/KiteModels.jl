@@ -20,25 +20,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # 1.14 has no release yet: `prerelease` lets setup-julia take its release candidate
         version:
-          - '1'
+          - '1.14'
         os:
           - ubuntu-latest
-        build_is_production_build:
-          - true
+          - windows-latest
         arch:
           - x64
+        build_is_production_build:
+          - true
+        prerelease:
+          - true
         include:
-          - os: windows-latest
-            arch: x64
-            version: 1
-            build_is_production_build: true
-          # 1.14 has no release yet: `prerelease` lets setup-julia take its release candidate
+          # -O1 compiles faster
           - os: ubuntu-latest
             arch: x64
-            version: '1.14'
+            version: '1.13'
             build_is_production_build: true
-            prerelease: true
+            optimize: '1'
     steps:
       - uses: actions/checkout@v7
       
@@ -91,6 +91,7 @@ jobs:
           BUILD_IS_PRODUCTION_BUILD: ${{ matrix.build_is_production_build }}
         with:
           coverage: false
+          optimize: ${{ matrix.optimize }}
           
   test-with-code-coverage:
     name: Julia ${{ matrix.julia_version }} - ${{ matrix.os }} - ${{ matrix.julia_arch }} - with code coverage
@@ -99,7 +100,7 @@ jobs:
       fail-fast: false
       matrix:
         julia_version:
-          - "1.13"
+          - "1.14"
         julia_arch:
           - x64
         os:
@@ -112,6 +113,7 @@ jobs:
       with:
         arch: ${{ matrix.julia_arch }}
         version: ${{ matrix.julia_version }}
+        include-all-prereleases: true  # 1.14 has no release yet
         
     - name: Prepare version-specific manifest
       shell: bash

@@ -38,7 +38,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: julia-actions/setup-julia@v3
         with:
-          version: "1"
+          # 1.14 has no release yet: take its release candidate
+          version: "1.14"
+          include-all-prereleases: true
       - name: Show the processor
         shell: bash
         run: julia -e 'println(Sys.cpu_info()[1].model, ", ", Sys.CPU_NAME, ", target ", ENV["JULIA_CPU_TARGET"])'
