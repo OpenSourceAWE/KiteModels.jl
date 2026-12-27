@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
-### Unreleased
+### KiteModels v0.14.0 2026-12-27
 #### Added
 - Support for Julia 1.14, including the optimized build, the juliaup channel `1.14+opt`: a default manifest
   for Julia 1.14, which both channels share, and a CI job. `bin/install -i` and
