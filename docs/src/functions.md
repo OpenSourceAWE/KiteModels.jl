@@ -8,7 +8,7 @@ Most of the functions work on a KPS3 or KPS4 object. For this, the variable s is
 Such a variable can be created with the lines:
 
 ```julia
-using KiteSimulators
+using KiteModels
 set = load_settings("system.yaml")
 s = KPS3(KCU(set))
 ```
@@ -16,7 +16,7 @@ s = KPS3(KCU(set))
 Or, if you want to use the 4 point kite model:
 
 ```julia
-using KiteSimulators
+using KiteModels
 set = load_settings("system.yaml")
 s = KPS4(KCU(set))
 ```
@@ -60,6 +60,22 @@ orient_euler
 calc_orient_quat
 states
 SysState
+```
+
+## System definition
+
+A `SystemDefinition` from [KiteGeometry](https://github.com/OpenSourceAWE/KiteGeometry.jl) describes the points, segments, tether and winch of a model, so a log can be drawn by anything that reads a definition. Build it after `init!` and pass it to `save_log`, which stores it in the log; `KiteGeometry.definition` reads it back from the loaded log:
+
+```julia
+integrator = init!(s)
+definition = system_definition(s)
+# ... simulate and log! ...
+save_log(logger, definition, "sim_log")
+KiteGeometry.definition(load_log("sim_log"))
+```
+
+```@docs
+system_definition
 ```
 
 ## Saving the system state
@@ -109,10 +125,14 @@ calc_spring_force
 calc_drag_forces
 calc_drag_force
 tether_drag_forces
+particle_positions
 particle_velocities
 UNUSED_FIELDS
 UNUSED_FIELDS_KPS3
 inner_loop!
 loop!
 make_jac
+assemble_system_definition
+line_material
+spring_name
 ```

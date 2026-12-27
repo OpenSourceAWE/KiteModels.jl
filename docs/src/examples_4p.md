@@ -53,10 +53,10 @@ for i in 1:length(kps.pos)
 end
 ```
 
-And finally, we plot the position of the particles in the x-z plane. If MakieControlPlots is not yet installed, you can add it with ```using Pkg; Pkg.add("MakieControlPlots")``` before running the script.
+And finally, we plot the position of the particles in the x-z plane. The package MakieControlPlotsClient, which shows the plots in a separate process, was installed by `install_examples()`.
 
 ```julia
-using MakieControlPlots
+using MakieControlPlotsClient
 plot(x,z, xlabel="x [m]", ylabel="z [m]", scatter=true)
 ```
 
@@ -70,7 +70,7 @@ Print the vector of the positions of the particles:
 
 ```julia
 julia> kps.pos
-11-element StaticArrays.SVector{11, StaticArrays.MVector{3, Float64}} with indices SOneTo(11):
+11-element StaticArrays.SVector{11, StaticArrays.SVector{3, Float64}} with indices SOneTo(11):
  [0.0, 0.0, 0.0]
  [9.179237622840555, 0.0, 23.842235605018427]
  [18.04995989861643, 0.0, 47.800963572571995]

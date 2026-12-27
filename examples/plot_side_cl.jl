@@ -42,7 +42,7 @@ if PLOT
     if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
         Pkg.activate(@__DIR__)
     end
-    using MakieControlPlots
+    using MakieControlPlotsClient
 end
 
 function simulate(integrator, steps, steering; plot=false)

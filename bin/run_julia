@@ -27,11 +27,13 @@ SOFILE="bin/kps-image-${julia_major}.so"
 
 julia_init='using Revise; using KiteModels; function menu(); include("examples/menu.jl"); end'
 
+# No +channel argument: the plain julia is the one that reported the version, and it can be
+# an optimized build such as 1.14+opt, for which "+1.14" would be a different channel.
 # Build launch arguments once for primary and fallback execution paths.
-JULIA_ARGS=("+${julia_major}" -t "auto" $GCT --project -i -e "$julia_init" "$@")
+JULIA_ARGS=(-t "auto" $GCT --project -i -e "$julia_init" "$@")
 if test -f "$SOFILE"; then
     echo "Found system image!"
-    JULIA_ARGS=("+${julia_major}" -J "$SOFILE" -t "auto" $GCT --project -i -e "$julia_init" "$@")
+    JULIA_ARGS=(-J "$SOFILE" -t "auto" $GCT --project -i -e "$julia_init" "$@")
 fi
 
 julia "${JULIA_ARGS[@]}"

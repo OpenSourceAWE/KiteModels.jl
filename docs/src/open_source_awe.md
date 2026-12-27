@@ -14,7 +14,7 @@ The goal of the workshop is, that you get an overview which open source software
 If possible, try to do the following steps before attending the workshop:
 
 - Make sure you have the software "Git" installed. You can download it from the [Git website](https://git-scm.com/install/windows). During installation, select VSCode (or your preferred editor) as editor and select bash as your preferred terminal.
-- Install [Julia 1.12 or 1.13 and VSCode](https://ufechner7.github.io/2024/08/09/installing-julia-with-juliaup.html). VSCode is optional, but it is nice to read the examples and the configuration files. You can also use any other IDE or editor if you prefer something else.
+- Install [Julia 1.13 or 1.14 and VSCode](https://ufechner7.github.io/2026/10/24/installing-julia-1.13-and-vscode.html). VSCode is optional, but it is nice to read the examples and the configuration files. You can also use any other IDE or editor if you prefer something else.
 
 Linux, Windows and MacOS are supported.
 
@@ -217,14 +217,14 @@ kcu:
 tether:
     d_tether:  4           # tether diameter                 [mm]
     cd_tether: 0.958       # drag coefficient of the tether
-    damping: 473.0         # unit damping coefficient        [Ns]
-    c_spring: 614600.0     # unit spring constant coefficient [N]
+    axial_damping: 473.0   # unit damping coefficient        [Ns]
+    axial_stiffness: 614600.0 # unit spring constant coefficient [N]
     rho_tether:  724.0     # density of Dyneema           [kg/m³]
     e_tether: 55000000000.0 # axial tensile modulus of Dyneema (M.B. Ruppert) [Pa]
                            # SK75: 109 to 132 GPa according to datasheet
 
 winch:
-    winch_model: "AsyncMachine" # or TorqueControlledMachine
+    winch_model: "AsyncMachine" # or TorqueControlledMachine or MatlabMachine
     max_force: 4000        # maximal (nominal) tether force; short overload allowed [N]
     v_ro_max:  8.0         # maximal reel-out speed                          [m/s]
     v_ro_min: -8.0         # minimal reel-out speed (=max reel-in speed)     [m/s]

@@ -111,14 +111,14 @@ kcu:
 tether:
     d_tether:  4           # tether diameter                 [mm]
     cd_tether: 0.958       # drag coefficient of the tether
-    damping: 473.0         # unit damping coefficient        [Ns]
-    c_spring: 614600.0     # unit spring constant coefficient [N]
+    axial_damping: 473.0   # unit damping coefficient        [Ns]
+    axial_stiffness: 614600.0 # unit spring constant coefficient [N]
     rho_tether:  724.0     # density of Dyneema           [kg/m³]
     e_tether: 55000000000.0 # axial tensile modulus of Dyneema (M.B. Ruppert) [Pa]
                            # SK75: 109 to 132 GPa according to datasheet
 
 winch:
-    winch_model: "AsyncMachine" # or TorqueControlledMachine
+    winch_model: "AsyncMachine" # or TorqueControlledMachine or MatlabMachine
     max_force: 4000        # maximal (nominal) tether force; short overload allowed [N]
     v_ro_max:  8.0         # maximal reel-out speed                          [m/s]
     v_ro_min: -8.0         # minimal reel-out speed (=max reel-in speed)     [m/s]
@@ -150,3 +150,18 @@ environment:
     height_step: 2.0         # use a grid with 2m resolution in z direction                                 [m]
     grid_step:   2.0         # grid resolution in x and y direction                                         [m]               
 ```
+
+### Winch model
+
+`winch_model` selects the model of the winch from
+[WinchModels.jl](https://github.com/aenarete/WinchModels.jl):
+
+- `"AsyncMachine"`: asynchronous machine with gearbox and brake
+- `"TorqueControlledMachine"`: torque-controlled machine with gearbox, without brake
+- `"MatlabMachine"`: the asynchronous machine, implemented in Matlab and called once per time step
+  through the Matlab engine; needs `using MATLAB`, see
+  [Winch Model in Matlab](https://opensourceawe.github.io/KiteControllers.jl/dev/matlab/) in the
+  documentation of KiteControllers.jl
+
+An unknown value stops with an error. KPS3 also accepts an empty `winch_model`, which simulates
+without winch dynamics.

@@ -9,6 +9,7 @@ end
 using LinearAlgebra, StaticArrays, Test
 using KiteModels, KitePodModels
 
+set_data_path(joinpath(dirname(dirname(pathof(KiteModels)::String)), "data"))
 const SEGMENTS = load_settings("system.yaml").segments
 
 @testset verbose = true "KPS3 tests...." begin
@@ -33,6 +34,7 @@ const SEGMENTS = load_settings("system.yaml").segments
         kps.set.rel_side_area = 50.0
         kps.set.v_wind = 9.1
         kps.set.mass = 6.2
+        kps.set.axial_damping = 2 * 473.0
         kps.set.c_s = 0.6
         kps.set.alpha = 1.0/7
         KiteModels.clear!(kps)
@@ -490,7 +492,7 @@ const SEGMENTS = load_settings("system.yaml").segments
             u_0 = copy(integrator.u)
             next_step!(kps, integrator; set_speed=0, dt=0.05, upwind_dir=-pi/2 + deg2rad(30))
             # s.v_wind is the new wind; restore the state at the start of the time step
-            KiteModels.update_kite_state!(kps, u_0)
+            integrator.u .= u_0
             kps.v_apparent .= kps.v_wind - kps.vel_kite
             @test kps.psi ≈ calc_heading(kps)
         end
