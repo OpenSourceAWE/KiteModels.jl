@@ -1,7 +1,11 @@
 #!/bin/bash -eu
 # SPDX-FileCopyrightText: 2025 Uwe Fechner
 # SPDX-License-Identifier: MIT
+#
+# Usage: test/test_installation5 [branch]    (default: main); only what is pushed to GitHub is tested
 # This script tests the installation of KiteModels.jl by running the install script
+
+branch=${1:-main}
 
 rm -rf /tmp/testdepot
 mkdir /tmp/testdepot
@@ -9,8 +13,8 @@ rm -rf /tmp/test
 mkdir /tmp/test
 cd /tmp/test
 export JULIA_DEPOT_PATH=/tmp/testdepot 
-export JULIA_PKG_SERVER_REGISTRY_PREFERANCE=eager
-git clone https://github.com/OpenSourceAWE/KiteModels.jl.git
+export JULIA_PKG_SERVER_REGISTRY_PREFERENCE=eager
+git clone -b "$branch" https://github.com/OpenSourceAWE/KiteModels.jl.git
 cd KiteModels.jl/bin
 ./install
 
