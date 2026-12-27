@@ -2,6 +2,13 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
+### Unreleased
+#### Fixed
+- The unit damping and the unit spring constant of the tether in `data/settings.yaml` were ignored, because
+  the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the
+  same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own
+  copies of `settings.yaml`, too, otherwise changes of these values have no effect
+
 ### KiteModels v0.13.2 2026-10-29
 #### Added
 - `winch_model: "MatlabMachine"` (KPS3 and KPS4): the model of the asynchronous machine,
