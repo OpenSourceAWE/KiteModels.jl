@@ -28,6 +28,8 @@ SPDX-License-Identifier: MIT
   copies of `settings.yaml`, too, otherwise changes of these values have no effect
 - KPS4: on Julia 1.14, each time step allocated 32 bytes per spring for each evaluation of the residual
 - KPS3: the elevation of the kite used for the correction of the steering by gravity is that of the state the residual is evaluated for, not that of the previous call of the residual. The results change noticeably when the kite is steered, by some meters after 50 s in one test, and are closer to those with much stricter solver tolerances.
+- KPS4: the springs of the kite used the higher damping `rel_damping * c` only in tension and the damping `c` of the tether in compression, so the spring force jumped by `(rel_damping - 1) * c * spring_vel` whenever a moving kite spring passed its unstressed length, which hurts the step size control of the solver. They now use `rel_damping * c` in compression too. This slightly changes the results of simulations in which kite springs are compressed.
+- KPS3: the damping force of a compressed (slack) tether segment was multiplied by the compression stiffness (`0.05 * k`), which made it orders of magnitude too large. It is now `c * spring_vel`, as for a stretched segment and as in KPS4. This changes the results of simulations in which tether segments become slack.
 
 ### KiteModels v0.13.2 2026-10-29
 #### Added
