@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Uwe Fechner
+# SPDX-License-Identifier: MIT
+
+# Separate from Test.yml, because GitHub cancels a job that gets no runner within 15 minutes, which
+# happens for macOS from time to time, and then the whole workflow run fails.
+name: Test macOS
+
+on:
+  push:
+    branches:
+      - main
+    tags: ["*"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    uses: ./.github/workflows/ReusableTest.yml
+    with:
+      os: macOS-latest
+      version: "1"
+      arch: aarch64
+    secrets:
+      codecov_token: ${{ secrets.CODECOV_TOKEN }}
