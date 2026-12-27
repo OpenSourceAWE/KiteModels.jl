@@ -24,8 +24,6 @@ If you want to run simulations and see the results in 3D, please install the pac
 
 Install [Julia 1.13 or 1.14](https://ufechner7.github.io/2026/10/24/installing-julia-1.13-and-vscode.html), if you haven't already.
 
-Make sure that `MakieControlPlots.jl` works as explained in the [installation instructions](https://github.com/OpenSourceAWE/MakieControlPlots.jl#installation).
-
 Before installing this software it is suggested to create a new project, for example like this:
 
 ```bash
@@ -77,8 +75,6 @@ times faster.
 
 Install the Julia installer [juliaup](https://ufechner7.github.io/2026/10/24/installing-julia-1.13-and-vscode.html), if you haven't already. The install script below installs a supported Julia version if needed. The supported versions are 1.13 and 1.14; the optimized build of Julia 1.14, the juliaup channel `1.14+opt`, is supported, too.
 
-Make sure that `MakieControlPlots.jl` works as explained in the [installation instructions](https://github.com/OpenSourceAWE/MakieControlPlots.jl#installation).
-
 Before installing this software it is suggested to create a new folder, for example like this:
 
 ```bash
@@ -101,7 +97,7 @@ cd bin
 cd ..
 ```
 
-With `-i`, the script asks a few questions: it installs or selects a supported Julia version, offers to add the alias `jl` for `bin/run_julia` to your shell configuration, to install Revise and to run the tests. Then it installs the tested package versions and precompiles the package and the examples.
+With `-i`, the script asks a few questions: it installs or selects a supported Julia version, offers to add the alias `jl` for `bin/run_julia` to your shell configuration, to install Revise and to run the tests. Then it installs the tested package versions and precompiles the package and the examples. It also installs the environment of the separate process that shows the plots, so MakieControlPlots does not have to be installed by hand.
 
 You can now launch Julia:
 
