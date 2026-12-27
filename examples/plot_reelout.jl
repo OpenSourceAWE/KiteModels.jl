@@ -11,7 +11,7 @@ if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != 
 end
 
 using KiteModels, LinearAlgebra
-using MakieControlPlots
+using MakieControlPlotsClient
 
 LOGFILE = "reel_out_4p_torque_control"
 

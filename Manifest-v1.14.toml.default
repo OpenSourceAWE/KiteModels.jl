@@ -4,7 +4,7 @@ environment_id = "b94af626-7959-4878-9336-2adc27959007"
 environment_name = "KiteModels"
 julia_version = "1.14.0-rc1"
 manifest_format = "2.2"
-project_hash = "28336976831fca8095dead187eab51377332fb2d"
+project_hash = "48946b7e1b1e4f60b4ceb1e3c739c2f37f8f8247"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -2635,6 +2635,26 @@ weakdeps = ["ControlSystemsBase"]
     MakieControlPlotsControlSystemsBaseExt = "ControlSystemsBase"
 
     [deps.MakieControlPlots.julia]
+    edition = "1.13"
+
+[[deps.MakieControlPlotsClient]]
+deps = ["Dates", "LaTeXStrings", "Malt"]
+git-tree-sha1 = "7166b5c9890214458c8363f5cf9e3e22ec6fac08"
+registries = "General"
+uuid = "13712235-2858-4fd7-90aa-6c4df06e6049"
+version = "0.1.0"
+
+    [deps.MakieControlPlotsClient.julia]
+    edition = "1.13"
+
+[[deps.Malt]]
+deps = ["Distributed", "Logging", "RelocatableFolders", "Serialization", "Sockets"]
+git-tree-sha1 = "3b0e05e491f2b32da90009fc6669ab8281d64533"
+registries = "General"
+uuid = "36869731-bdee-424d-aa32-cab38c994e3b"
+version = "1.5.0"
+
+    [deps.Malt.julia]
     edition = "1.13"
 
 [[deps.MappedArrays]]
