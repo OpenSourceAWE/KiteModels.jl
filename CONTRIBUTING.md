@@ -101,7 +101,8 @@ Before creating a new release, please check
   - test_installation2
   - test_installation3
   - test_installation4 and
-  - test_installation5 work
+  - test_installation5 work; to test another branch than `main`, pass its name, e.g.
+    `test/test_installation release-0.14.0`
 - execute `meld README.md docs/src/index.md` and make sure both are up-to-date
 - test the installation on Linux for all Julia versions listed in the `julia` compat entry of
   `Project.toml` (currently 1.13 and 1.14, the last one also as `1.14+opt`)

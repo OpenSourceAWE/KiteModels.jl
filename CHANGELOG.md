@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
-### Unreleased
+### KiteModels v0.14.0 2026-12-27
 #### Added
 - Support for Julia 1.14, including the optimized build, the juliaup channel `1.14+opt`: a default manifest
   for Julia 1.14, which both channels share, and a CI job. `bin/install -i` and
@@ -21,6 +21,8 @@ SPDX-License-Identifier: MIT
 #### Fixed
 - `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
   both were installed
+- The scripts started from `examples/menu2.jl` failed on Julia 1.14 with "cannot define function include; it
+  already has a value"
 - `bin/create_sys_image --version` used the default Julia instead of the requested one in its last step
 - The unit damping and the unit spring constant of the tether in `data/settings.yaml` were ignored, because
   the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the
