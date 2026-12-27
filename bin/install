@@ -175,6 +175,13 @@ if $interactive; then
         done
     done
 
+    # The active Julia can belong to a channel with another name, e.g. release
+    active=$(active_julia)
+    active_ch=$(active_channel)
+    if is_supported "$active" && [[ " ${installed[*]-} " != *" $active_ch "* ]]; then
+        installed+=("$active_ch")
+    fi
+
     if [ ${#installed[@]} -eq 0 ]; then
         # The newest version that is released, i.e. not only tested with a pre-release
         newest=${supported[0]}
@@ -192,8 +199,8 @@ if $interactive; then
     fi
 
     active=$(active_julia)
+    active_ch=$(active_channel)
     if ! is_supported "$active" || [ ${#installed[@]} -gt 1 ]; then
-        active_ch=$(active_channel)
         echo "Active Julia version: ${active_ch:-none}. Supported and installed: ${installed[*]}"
         default=$active_ch
         is_supported "$active" || default=${installed[${#installed[@]}-1]}

@@ -21,6 +21,8 @@ SPDX-License-Identifier: MIT
 #### Fixed
 - `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
   both were installed
+- `bin/install -i` did not recognize a supported Julia version that belongs to a juliaup channel with another
+  name, e.g. `release`, and asked to install it again
 - The scripts started from `examples/menu2.jl` failed on Julia 1.14 with "cannot define function include; it
   already has a value"
 - `bin/create_sys_image --version` used the default Julia instead of the requested one in its last step
