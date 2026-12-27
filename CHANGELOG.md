@@ -2,6 +2,16 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
+### Unreleased
+#### Added
+- Support for Julia 1.14, including the optimized build, the juliaup channel `1.14+opt`: a default manifest
+  for Julia 1.14, which both channels share, and a CI job. `bin/install -i` and
+  `bin/update_default_manifests` find a version that is only installed as `<version>+opt`
+#### Fixed
+- `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
+  both were installed
+- `bin/create_sys_image --version` used the default Julia instead of the requested one in its last step
+
 ### KiteModels v0.13.2 2026-10-29
 #### Added
 - `winch_model: "MatlabMachine"` (KPS3 and KPS4): the model of the asynchronous machine,
