@@ -408,7 +408,11 @@ end
 end
 
 @testset "update_sys_state! acceleration" begin
-    s = KPS4(deepcopy(set))
+    # with the default tolerances, the error of the solver alone can exceed the 5 % allowed below
+    set_acc = deepcopy(set)
+    set_acc.abs_tol /= 10
+    set_acc.rel_tol /= 10
+    s = KPS4(set_acc)
     integ = init!(s; prn=false)
     @test SysState(s).acc == 0
     for _ in 1:20

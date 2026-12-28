@@ -1,6 +1,10 @@
 #!/bin/bash -eu
 # SPDX-FileCopyrightText: 2025 Uwe Fechner
 # SPDX-License-Identifier: MIT
+#
+# Usage: test/test_installation4 [branch]    (default: main); only what is pushed to GitHub is tested
+
+branch=${1:-main}
 
 rm -rf /tmp/testdepot
 mkdir /tmp/testdepot
@@ -10,5 +14,5 @@ cd /tmp/test
 export JULIA_DEPOT_PATH=/tmp/testdepot 
 mkdir test 
 cd test
-julia --project=. -e 'using Pkg; Pkg.add(Pkg.PackageSpec(name="KiteModels", rev="main"))'
+julia --project=. -e 'using Pkg; Pkg.add(Pkg.PackageSpec(name="KiteModels", rev=ARGS[1]))' "$branch"
 julia --project -e 'using KiteModels; KiteModels.install_examples()'

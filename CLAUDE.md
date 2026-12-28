@@ -7,6 +7,8 @@ SPDX-License-Identifier: MIT
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+@AGENTS.md
+
 ## What this package is
 
 KiteModels.jl is a Julia package implementing physics-based simulation models of kite power systems

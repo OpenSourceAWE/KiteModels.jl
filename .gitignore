@@ -86,6 +86,7 @@ examples_3d/Manifest.toml
 /.idea/vcs.xml
 /mwes/mwe_27.jl
 Manifest-v1.13.toml
+Manifest-v1.14.toml
 data/windfield_*.npz
 data/gui.yaml
 examples/.CondaPkg/

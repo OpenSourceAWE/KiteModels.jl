@@ -25,7 +25,7 @@ using Pkg
 if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
     Pkg.activate(@__DIR__)
 end
-using DSP, JLD2, MakieControlPlots
+using DSP, JLD2, MakieControlPlotsClient
 
 set.abs_tol=0.0006
 set.rel_tol=0.00001

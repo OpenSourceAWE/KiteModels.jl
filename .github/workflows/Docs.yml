@@ -29,13 +29,25 @@ jobs:
   docs:
     name: Documentation
     runs-on: ubuntu-latest
+    env:
+      # The runners have different processors, and code compiled for one of them may be rejected on
+      # another. Compile the packages for a processor that all of them support, so that the cached
+      # code can be reused; `cpu=common` in the cache names keeps older caches out
+      JULIA_CPU_TARGET: haswell,-rdrnd
     steps:
       - uses: actions/checkout@v7
       - uses: julia-actions/setup-julia@v3
         with:
-          version: "1"
+          # 1.14 has no release yet: take its release candidate
+          version: "1.14"
+          include-all-prereleases: true
+      - name: Show the processor
+        shell: bash
+        run: julia -e 'println(Sys.cpu_info()[1].model, ", ", Sys.CPU_NAME, ", target ", ENV["JULIA_CPU_TARGET"])'
       - name: Use Julia cache
         uses: julia-actions/cache@v3
+        with:
+          cache-name: julia-cache;workflow=${{ github.workflow }};job=${{ github.job }};cpu=common
 
       - name: Instantiate environment with development version of the package
         run: |

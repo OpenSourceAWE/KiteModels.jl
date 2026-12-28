@@ -9,6 +9,7 @@ end
 using LinearAlgebra, StaticArrays, Test
 using KiteModels, KitePodModels
 
+set_data_path(joinpath(dirname(dirname(pathof(KiteModels)::String)), "data"))
 const SEGMENTS = load_settings("system.yaml").segments
 
 @testset verbose = true "KPS3 tests...." begin
@@ -33,6 +34,7 @@ const SEGMENTS = load_settings("system.yaml").segments
         kps.set.rel_side_area = 50.0
         kps.set.v_wind = 9.1
         kps.set.mass = 6.2
+        kps.set.axial_damping = 2 * 473.0
         kps.set.c_s = 0.6
         kps.set.alpha = 1.0/7
         KiteModels.clear!(kps)
@@ -120,6 +122,22 @@ const SEGMENTS = load_settings("system.yaml").segments
         i = SEGMENTS+1
         KiteModels.calc_res(kps, pos1, pos2, vel1, vel2, mass, veld, result, i)
         @test result ≈ [0.14263997, 0.41669208, 10.12449937]
+    end
+
+    @testset "test_calc_spring_force" begin
+        local kps = KPS3(KCU(load_settings("system.yaml")))
+        kps.segment_length = 10.0
+        kps.axial_stiffness = 1000.0
+        kps.axial_damping = 2.0
+        kps.stiffness_factor = 1.0
+        k, c = kps.axial_stiffness, kps.axial_damping
+        # stretched segment
+        @test KiteModels.calc_spring_force(kps, 10.5, 0.3) ≈ k * 0.5 + c * 0.3
+        # compressed segment: reduced stiffness, but the damping is not scaled by the stiffness
+        @test KiteModels.calc_spring_force(kps, 9.5, 0.3) ≈ 0.05 * k * (-0.5) + c * 0.3
+        @test KiteModels.calc_spring_force(kps, 10.0 - 1e-9, 1.0) ≈ c atol=1e-5
+        # without damping
+        @test KiteModels.calc_spring_force(kps, 9.5, 0.3; damping=false) ≈ 0.05 * k * (-0.5)
     end
 
     @testset "test_calc_loop       " begin
@@ -474,7 +492,7 @@ const SEGMENTS = load_settings("system.yaml").segments
             u_0 = copy(integrator.u)
             next_step!(kps, integrator; set_speed=0, dt=0.05, upwind_dir=-pi/2 + deg2rad(30))
             # s.v_wind is the new wind; restore the state at the start of the time step
-            KiteModels.update_kite_state!(kps, u_0)
+            integrator.u .= u_0
             kps.v_apparent .= kps.v_wind - kps.vel_kite
             @test kps.psi ≈ calc_heading(kps)
         end

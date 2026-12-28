@@ -20,7 +20,7 @@ else
     error("No valid data for the V3 kite available.")
 end
 
-using MakieControlPlots
+using MakieControlPlotsClient
 
 
 set.abs_tol=0.0006
@@ -61,7 +61,7 @@ if PLOT
     if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
         Pkg.activate(@__DIR__)
     end
-    using MakieControlPlots
+    using MakieControlPlotsClient
 end
 
 FORCE = zeros(STEPS)
