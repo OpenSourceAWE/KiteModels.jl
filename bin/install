@@ -18,8 +18,9 @@ Make this checkout ready to use with the tested package versions:
   - check that the active Julia version is supported, i.e. that a
     Manifest-v<version>.toml.default exists for it; an optimized build such as
     1.14+opt uses the manifest of its version, 1.14
-  - add the General registry if no registry is installed (e.g. in a new, empty
-    Julia depot), otherwise update the installed registries
+  - add the General registry if it is missing, otherwise update it (only General,
+    other registries in the depot are left alone), so that recently registered
+    package versions in the default manifest can be found
   - back up manifests that are no longer needed (*.bak): a plain Manifest.toml,
     manifests of unsupported Julia versions, a locally changed
     Manifest-v<version>.toml and the manifests in examples/, examples_3d/, test/
@@ -258,11 +259,22 @@ if ! is_supported "$version"; then
 fi
 echo "Installing for Julia $version..."
 
-# Pkg.resolve() does not add a registry on its own, so add General to a new, empty depot;
-# otherwise update the registries, so that recently registered versions can be found
+# Pkg.resolve() fails without the General registry, so add it if it is missing;
+# otherwise update it, because the default manifest may contain package versions that
+# were registered recently. Only General is updated: other registries in the depot,
+# e.g. private ones that are not reachable from here, are not needed by this package.
+# A failed update is only a warning, the local copy of General may be recent enough.
+echo "Updating the General registry..."
 julia --startup-file=no -e 'using Pkg
-    isempty(Pkg.Registry.reachable_registries()) ? Pkg.Registry.add("General") :
-        Pkg.Registry.update()'
+    if !any(r -> r.name == "General", Pkg.Registry.reachable_registries())
+        Pkg.Registry.add("General")
+    else
+        try
+            Pkg.Registry.update("General")
+        catch e
+            @warn "Could not update the General registry, using the local copy" exception=e
+        end
+    end'
 
 manifest="Manifest-v$version.toml"
 # examples, examples_3d, test and docs are part of the workspace and use the manifest

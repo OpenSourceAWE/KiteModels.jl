@@ -8,6 +8,7 @@ SPDX-License-Identifier: MIT
 - BREAKING: `save_state` writes `elevations`, `azimuths`, `headings`, `courses` and `AoAs`, one entry per wing, instead of the scalars `elevation`, `azimuth`, `heading`, `course` and `AoA`, following `SysState` of KiteUtils 0.14.1. `load_state` also reads the older files.
 - KiteUtils 0.14.1 or newer and KiteGeometry 0.8.3 or newer are required
 #### Fixed
+- `bin/install` updates only the General registry and no longer fails if another registry in the Julia depot, e.g. a private one, cannot be reached; if the update of General fails, it prints a warning and continues with the local copy
 - The function `plot_force_speed` in `examples/calc_spectrum.jl` and `examples/plot_pitch_stability.jl` failed, because it used the old field name `force` instead of `winch_force`
 
 ### KiteModels v0.14.0 2026-12-27
