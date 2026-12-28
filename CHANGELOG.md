@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
-### Unreleased
+### KiteModels v0.15.0 2026-12-28
 #### Changed
 - BREAKING: the angles follow the conventions of KiteUtils 0.15. The simulated flights do not change, only the numbers that describe them:
 

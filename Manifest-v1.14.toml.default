@@ -4,7 +4,7 @@ environment_id = "b94af626-7959-4878-9336-2adc27959007"
 environment_name = "KiteModels"
 julia_version = "1.14.0-rc2"
 manifest_format = "2.2"
-project_hash = "9972765003d57300b662f840d4e8fe3029a00f94"
+project_hash = "546805a578a77282c9a69ac97a2f9c35816d5a57"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -2132,7 +2132,7 @@ version = "0.8.4"
 deps = ["AtmosphericModels", "Dierckx", "DiffEqBase", "DiscretePIDs", "DocStringExtensions", "Interpolations", "KiteGeometry", "KitePodModels", "KiteUtils", "LinearAlgebra", "LinearSolve", "Logging", "NLSolversBase", "NLsolve", "NonlinearSolve", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "OrdinaryDiffEqNonlinearSolve", "Parameters", "Pkg", "PrecompileTools", "REPL", "Reexport", "Rotations", "StaticArrays", "Statistics", "Sundials", "Suppressor", "WinchModels"]
 path = "."
 uuid = "b94af626-7959-4878-9336-2adc27959007"
-version = "0.14.0"
+version = "0.15.0"
 
     [deps.KiteModels.julia]
     edition = "1.13"
