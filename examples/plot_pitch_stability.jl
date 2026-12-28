@@ -150,7 +150,7 @@ end
 function plot_force_speed(filename)
     log = load_log(filename)
     sl  = log.syslog
-    display(plot(log.syslog.time, sl.force, sl.v_reelout;
+    display(plot(log.syslog.time, first.(sl.winch_force), first.(sl.v_reelout);
             ylabels=["force [N]", "v_reelout [m/s]"],
             fig="force_speed"*repr(set.cmq), ysize=10))
 end
