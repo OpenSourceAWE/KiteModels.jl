@@ -15,7 +15,8 @@ that has a tracked Manifest-v<version>.toml.default, and run the tests under eac
 of them, including the benchmarks (up to an hour per version). Only if all tests
 pass are the updated manifests copied to the tracked defaults and committed; if
 any test fails, the script terminates and leaves the defaults alone. Every one of
-those Julia versions has to be on the machine. The system images
+those Julia versions has to be on the machine, as juliaup channel <version> or
+<version>+opt. The system images
 bin/kps-image-<version>.so are deleted, because they were built with the old
 package versions.
 
@@ -45,11 +46,20 @@ if [ ${#versions[@]} -eq 0 ]; then
     exit 1
 fi
 
+# The channel of each version: <version>, or else <version>+opt
+channels=()
 missing=()
 for version in "${versions[@]}"; do
-    on_machine=$(julia "+$version" --startup-file=no \
-        -e 'print(VERSION.major, ".", VERSION.minor)' 2>/dev/null) || on_machine=""
-    [ "$on_machine" = "$version" ] || missing+=("$version")
+    found=""
+    for channel in "$version" "$version+opt"; do
+        on_machine=$(julia "+$channel" --startup-file=no \
+            -e 'print(VERSION.major, ".", VERSION.minor)' 2>/dev/null) || on_machine=""
+        if [ "$on_machine" = "$version" ]; then
+            found=$channel
+            break
+        fi
+    done
+    if [ -n "$found" ]; then channels+=("$found"); else missing+=("$version"); fi
 done
 if [ ${#missing[@]} -gt 0 ]; then
     echo "update_default_manifests: no Julia ${missing[*]} on this machine;" \
@@ -68,16 +78,18 @@ fi
 
 export JULIA_PKG_SERVER_REGISTRY_PREFERENCE=eager
 
-for version in "${versions[@]}"; do
+for i in "${!versions[@]}"; do
+    version=${versions[$i]}
+    channel=${channels[$i]}
     manifest="Manifest-v$version.toml"
     # Pkg resolves into Manifest.toml unless the versioned name is already a file
     : > "$manifest"
     rm -f "bin/kps-image-$version.so"
-    echo "update_default_manifests: updating and testing under Julia $version"
+    echo "update_default_manifests: updating and testing under Julia $channel"
     # load Pkg before activating the project: with the empty manifest, Julia 1.12 fails
     # with a KeyError in the precompilation if Pkg is loaded via the project
-    julia "+$version" --startup-file=no -e 'using Pkg; Pkg.activate("."); Pkg.update()'
-    if ! julia "+$version" --startup-file=no --project -e 'using Pkg; Pkg.test()'; then
+    julia "+$channel" --startup-file=no -e 'using Pkg; Pkg.activate("."); Pkg.update()'
+    if ! julia "+$channel" --startup-file=no --project -e 'using Pkg; Pkg.test()'; then
         echo "update_default_manifests: tests failed under Julia $version;" \
              "the defaults are unchanged." >&2
         exit 1

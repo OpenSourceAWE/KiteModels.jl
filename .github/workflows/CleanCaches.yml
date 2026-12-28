@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Uwe Fechner
+# SPDX-License-Identifier: MIT
+
+# GitHub keeps about 10 GB of caches per repository and then drops the least recently used ones.
+# julia-actions/cache deletes the old caches of a branch, but never those of main, where each run
+# adds up to 2 GB per job. This workflow keeps the newest cache of each job on main. It also deletes
+# the caches of closed pull requests, deleted branches and tags, which no other run can use.
+name: Clean caches
+
+on:
+  workflow_run:
+    # no branch filter: the runs of tags leave caches behind, too
+    workflows: [Test, Test macOS, Docs]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only show what would be deleted
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  clean:
+    name: Delete old caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete old caches
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          # any failing request stops the script before something is deleted
+          set -euo pipefail
+          caches=$(gh cache list --limit 1000 --json id,key,ref,createdAt,sizeInBytes)
+          branches=$(gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '"refs/heads/" + .[].name' |
+                     jq -R . | jq -s .)
+          pulls=$(gh pr list --state open --limit 1000 --json number --jq '[.[] | "refs/pull/\(.number)/merge"]')
+
+          # The caches of one job differ only in the run id or, for the coverage job, in the hash
+          # at the end of the key.
+          old=$(jq -r --argjson branches "$branches" --argjson pulls "$pulls" '
+            def job: sub(";run_id=.*$"; "") | sub(";[0-9a-f]{64}$"; "");
+            ([.[] | select(.ref == "refs/heads/main")]
+              | group_by(.key | job) | map(sort_by(.createdAt) | .[:-1]) | add // []) +
+            [.[] | select(.ref as $ref | $branches + $pulls | index([$ref]) | not)]
+            | .[] | [.id, (.sizeInBytes / 1e6 | round), .ref, .key] | @tsv' <<< "$caches")
+
+          if [ -z "$old" ]; then echo "No old caches."; exit 0; fi
+          while IFS=$'\t' read -r id size ref key; do
+            echo "$size MB, $ref: $key"
+            if [ "$DRY_RUN" != "true" ]; then
+              gh cache delete "$id" || echo "::warning::Could not delete cache $id"
+            fi
+          done <<< "$old"

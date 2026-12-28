@@ -48,7 +48,7 @@ if PLOT
     if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
         Pkg.activate(@__DIR__)
     end
-    using MakieControlPlots, StatsBase
+    using MakieControlPlotsClient, StatsBase
     close("all")
 end
 

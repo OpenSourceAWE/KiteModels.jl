@@ -19,7 +19,7 @@ using Pkg
 if isfile(joinpath(@__DIR__, "Project.toml")) && dirname(Pkg.project().path) != @__DIR__
     Pkg.activate(@__DIR__)
 end
-using DSP, JLD2, MakieControlPlots, StatsBase
+using DSP, JLD2, MakieControlPlotsClient, StatsBase
 
 #if !@isdefined Spectrum begin
     mutable struct Spectrum

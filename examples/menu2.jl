@@ -39,7 +39,10 @@ function run_sandboxed(script_path::String)
     abs_path = normpath(joinpath(@__DIR__, script_path))
     module_name = Symbol("MenuSandbox_", time_ns())
     sandbox = Module(module_name)
-    Core.eval(sandbox, :(include(path::AbstractString) = Base.include($sandbox, path)))
+    # since Julia 1.14, a new module already has its own `include`
+    if !isdefined(sandbox, :include)
+        Core.eval(sandbox, :(include(path::AbstractString) = Base.include($sandbox, path)))
+    end
     Base.include(sandbox, abs_path)
     nothing
 end

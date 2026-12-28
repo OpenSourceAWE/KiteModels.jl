@@ -2,12 +2,61 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
-### KiteModels unreleased
+### Unreleased
 #### Changed
-- BREAKING: the heading and the course follow KiteUtils: zero towards zenith, positive to the right as seen from the ground station, and independent of the wind direction. They used to be positive to the left, so `calc_heading`, `calc_course`, the `heading`, `course` and `heading_rate` of `SysState` and every log written from now on change sign. The initial `headings` and `heading_rates` in `settings.yaml` are read in the new convention: flip their sign to keep a simulation as it was. A positive steering input still turns the kite the same way, which is now a negative heading rate. The models fly as before. The parking controller of `examples_3d` is written in the new convention, so the `NDI_GAIN` it logs and plots is negative.
-- BREAKING: `calc_heading(s)` has lost the keywords `upwind_dir_` and `neg_azimuth`, and `calc_course(s)` its argument `neg_azimuth`.
+- BREAKING: the angles follow the conventions of KiteUtils 0.15. The simulated flights do not change, only the numbers that describe them:
+
+  | Quantity | Before | Now |
+  |---|---|---|
+  | `calc_heading`, `calc_course`; `heading`, `course` and `heading_rate` of `SysState` and of every log written from now on | positive to the left, seen from the ground station; relative to the wind frame | zero towards zenith, positive to the right, independent of the wind direction |
+  | `headings`, `heading_rates` in `settings.yaml` | positive to the left | positive to the right |
+  | `calc_heading(s; upwind_dir_, neg_azimuth)`, `calc_course(s, neg_azimuth)` | accepted | removed, an old call is an error |
+
+  What to do:
+  - change the sign of `headings` and `heading_rates` in your own `settings.yaml`, if they are not zero; there is no error message if you forget it
+  - remove `upwind_dir_` and `neg_azimuth` from the calls of `calc_heading` and `calc_course`
+  - change the sign where you pass a heading or a course to your own controller, or compare it with an old log; `load_log` does not convert old logs
+
+  A positive steering input still turns the kite to the left, which is now a negative heading rate. The parking controller of `examples_3d` uses the new convention, so the `NDI_GAIN` it logs and plots is negative.
 - BREAKING: `calc_azimuth_east` is positive anti-clockwise when seen from above, as `azimuth_east` of KiteUtils 0.14: a kite due north is at +90° instead of -90°.
 - BREAKING: `save_state` writes `elevations`, `azimuths`, `headings`, `courses` and `AoAs`, one entry per wing, instead of the scalars `elevation`, `azimuth`, `heading`, `course` and `AoA`, following `SysState` of KiteUtils 0.14.1. `load_state` also reads the older files.
+- KiteUtils 0.15, KiteGeometry 0.8.4, KitePodModels 0.4.4, WinchModels 0.3.15 and AtmosphericModels 0.3.15 or newer are required
+#### Fixed
+- `bin/install` updates only the General registry and no longer fails if another registry in the Julia depot, e.g. a private one, cannot be reached; if the update of General fails, it prints a warning and continues with the local copy
+- The function `plot_force_speed` in `examples/calc_spectrum.jl` and `examples/plot_pitch_stability.jl` failed, because it used the old field name `force` instead of `winch_force`
+
+### KiteModels v0.14.0 2026-12-27
+#### Added
+- Support for Julia 1.14, including the optimized build, the juliaup channel `1.14+opt`: a default manifest
+  for Julia 1.14, which both channels share, and a CI job. `bin/install -i` and
+  `bin/update_default_manifests` find a version that is only installed as `<version>+opt`
+- `system_definition(s)` builds a KiteGeometry `SystemDefinition` of a KPS3 or KPS4 model: its points, the springs it integrates as segments, the tether and the winch. Each segment names a `linear` material that holds its density and Young's modulus. KPS4's kite springs are named `bridle_i` where they end at the KCU and `strut_i` where they join two kite points.
+- `save_log(logger, system_definition(s), name)` stores that definition in the log, and `KiteGeometry.definition(load_log(name))` reads it back.
+- KiteGeometry is re-exported.
+#### Changed
+- Julia 1.13 or newer is required; Julia 1.12 is no longer supported, because MakieControlPlotsClient needs 1.13
+- The scripts in `examples` use MakieControlPlotsClient, which plots in a separate process, so that Makie is
+  not loaded in the process of the simulation. This process needs its own environment, once per Julia
+  version; `bin/install` and `KiteModels.install_examples()` create it. The scripts in `examples_3d` still use
+  MakieControlPlots, because KiteViewers loads Makie anyway
+- BREAKING: a script that does `using KiteModels` together with `using GLMakie` or `using GeometryBasics` now finds `Point` ambiguous, and writes `Point3f` or `KiteGeometry.Point` instead. The same holds for `Winch` together with `using KiteControllers` or `using WinchControllers`; write `KiteControllers.Winch` or `KiteGeometry.Winch`.
+- BREAKING: KPS3 and KPS4 read the positions and velocities of the particles from the state of the integrator. After `next_step!`, `s.pos`, `s.vel`, `s.vel_kite` and every getter built on them (`pos_kite`, `calc_elevation`, `tether_length`, `unstretched_length`, `reel_out_speed`, `SysState`, …) give the accepted state of the time step instead of the last state the solver tried. Before `init!` and after `find_steady_state!` they give the state of `init`, `find_steady_state!` or the last call of `residual!`. `s.pos`, `s.vel` and `s.vel_kite` are read-only now; KPS3 gains `s.vel`.
+#### Fixed
+- `bin/run_julia` always starts the active Julia. It started the channel `1.14` instead of `1.14+opt` if
+  both were installed
+- `bin/install -i` did not recognize a supported Julia version that belongs to a juliaup channel with another
+  name, e.g. `release`, and asked to install it again
+- The scripts started from `examples/menu2.jl` failed on Julia 1.14 with "cannot define function include; it
+  already has a value"
+- `bin/create_sys_image --version` used the default Julia instead of the requested one in its last step
+- The unit damping and the unit spring constant of the tether in `data/settings.yaml` were ignored, because
+  the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the
+  same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own
+  copies of `settings.yaml`, too, otherwise changes of these values have no effect
+- KPS4: on Julia 1.14, each time step allocated 32 bytes per spring for each evaluation of the residual
+- KPS3: the elevation of the kite used for the correction of the steering by gravity is that of the state the residual is evaluated for, not that of the previous call of the residual. The results change noticeably when the kite is steered, by some meters after 50 s in one test, and are closer to those with much stricter solver tolerances.
+- KPS4: the springs of the kite used the higher damping `rel_damping * c` only in tension and the damping `c` of the tether in compression, so the spring force jumped by `(rel_damping - 1) * c * spring_vel` whenever a moving kite spring passed its unstressed length, which hurts the step size control of the solver. They now use `rel_damping * c` in compression too. This slightly changes the results of simulations in which kite springs are compressed.
+- KPS3: the damping force of a compressed (slack) tether segment was multiplied by the compression stiffness (`0.05 * k`), which made it orders of magnitude too large. It is now `c * spring_vel`, as for a stretched segment and as in KPS4. This changes the results of simulations in which tether segments become slack.
 
 ### KiteModels v0.13.2 2026-10-29
 #### Added

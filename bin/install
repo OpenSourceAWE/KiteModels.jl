@@ -16,9 +16,11 @@ Usage: bin/install [-y] [-i] [-h]
 
 Make this checkout ready to use with the tested package versions:
   - check that the active Julia version is supported, i.e. that a
-    Manifest-v<version>.toml.default exists for it
-  - add the General registry if no registry is installed (e.g. in a new, empty
-    Julia depot), otherwise update the installed registries
+    Manifest-v<version>.toml.default exists for it; an optimized build such as
+    1.14+opt uses the manifest of its version, 1.14
+  - add the General registry if it is missing, otherwise update it (only General,
+    other registries in the depot are left alone), so that recently registered
+    package versions in the default manifest can be found
   - back up manifests that are no longer needed (*.bak): a plain Manifest.toml,
     manifests of unsupported Julia versions, a locally changed
     Manifest-v<version>.toml and the manifests in examples/, examples_3d/, test/
@@ -33,6 +35,8 @@ Make this checkout ready to use with the tested package versions:
     is only used by bin/create_sys_image while it builds the system image
   - resolve, instantiate and precompile the package and the examples; this
     repository has two examples environments, examples and examples_3d
+  - install or update the environment of the separate process that shows the plots
+    of the examples, makiecontrolplots-client-v<version> in the Julia depot
 
 Without parameters nothing is asked and nothing outside the repository is changed,
 except that packages and precompiled files are added to the Julia depot.
@@ -83,6 +87,12 @@ is_supported() {
 # Print major.minor of the Julia that "julia" starts here, or nothing if there is none
 active_julia() {
     julia --startup-file=no -e 'print(VERSION.major, ".", VERSION.minor)' 2>/dev/null || true
+}
+
+# The same as a juliaup channel, i.e. with +opt for an optimized build such as 1.14+opt
+active_channel() {
+    julia --startup-file=no -e 'print(VERSION.major, ".", VERSION.minor,
+        endswith(dirname(Sys.BINDIR), ".opt") ? "+opt" : "")' 2>/dev/null || true
 }
 
 # Let the user pick one option with an arrow-key menu from REPL.TerminalMenus.
@@ -154,17 +164,31 @@ if $interactive; then
         exit 1
     fi
 
-    # Supported Julia versions that juliaup has installed
+    # Channels of the supported Julia versions that juliaup has installed, e.g. 1.13 and
+    # 1.14+opt; both channels of a version use the same manifest
     installed=()
     for v in "${supported[@]}"; do
-        if [ "$(julia "+$v" --startup-file=no -e 'print(VERSION.major, ".", VERSION.minor)' \
-                2>/dev/null)" = "$v" ]; then
-            installed+=("$v")
-        fi
+        for c in "$v" "$v+opt"; do
+            if [ "$(julia "+$c" --startup-file=no \
+                    -e 'print(VERSION.major, ".", VERSION.minor)' 2>/dev/null)" = "$v" ]; then
+                installed+=("$c")
+            fi
+        done
     done
 
+    # The active Julia can belong to a channel with another name, e.g. release
+    active=$(active_julia)
+    active_ch=$(active_channel)
+    if is_supported "$active" && [[ " ${installed[*]-} " != *" $active_ch "* ]]; then
+        installed+=("$active_ch")
+    fi
+
     if [ ${#installed[@]} -eq 0 ]; then
-        newest=${supported[${#supported[@]}-1]}
+        # The newest version that is released, i.e. not only tested with a pre-release
+        newest=${supported[0]}
+        for v in "${supported[@]}"; do
+            grep -q '^julia_version = ".*-' "Manifest-v$v.toml.default" || newest=$v
+        done
         echo "None of the supported Julia versions (${supported[*]}) is installed."
         if ask y "Install Julia $newest with juliaup?"; then
             juliaup add "$newest"
@@ -176,16 +200,17 @@ if $interactive; then
     fi
 
     active=$(active_julia)
+    active_ch=$(active_channel)
     if ! is_supported "$active" || [ ${#installed[@]} -gt 1 ]; then
-        echo "Active Julia version: ${active:-none}. Supported and installed: ${installed[*]}"
-        default=$active
+        echo "Active Julia version: ${active_ch:-none}. Supported and installed: ${installed[*]}"
+        default=$active_ch
         is_supported "$active" || default=${installed[${#installed[@]}-1]}
         if ! choice=$(menu "$default" "Julia version to use in this repository:" \
                 "${installed[@]}"); then
             echo "bin/install: no Julia version selected, nothing installed." >&2
             exit 1
         fi
-        if [ "$choice" != "$active" ]; then
+        if [ "$choice" != "$active_ch" ]; then
             # Directory override: applies to this repository only
             juliaup override set "$choice"
         fi
@@ -204,7 +229,7 @@ if $interactive; then
         fi
     fi
 
-    # The global environment is the default one, e.g. ~/.julia/environments/v1.12
+    # The global environment is the default one, e.g. ~/.julia/environments/v1.13
     if ! julia --startup-file=no -e 'using Pkg; Pkg.activate(; io=devnull)
             exit(haskey(Pkg.project().dependencies, "Revise") ? 0 : 1)' &> /dev/null &&
             ask y "Install Revise in the global environment of Julia $(active_julia)?"; then
@@ -234,11 +259,22 @@ if ! is_supported "$version"; then
 fi
 echo "Installing for Julia $version..."
 
-# Pkg.resolve() does not add a registry on its own, so add General to a new, empty depot;
-# otherwise update the registries, so that recently registered versions can be found
+# Pkg.resolve() fails without the General registry, so add it if it is missing;
+# otherwise update it, because the default manifest may contain package versions that
+# were registered recently. Only General is updated: other registries in the depot,
+# e.g. private ones that are not reachable from here, are not needed by this package.
+# A failed update is only a warning, the local copy of General may be recent enough.
+echo "Updating the General registry..."
 julia --startup-file=no -e 'using Pkg
-    isempty(Pkg.Registry.reachable_registries()) ? Pkg.Registry.add("General") :
-        Pkg.Registry.update()'
+    if !any(r -> r.name == "General", Pkg.Registry.reachable_registries())
+        Pkg.Registry.add("General")
+    else
+        try
+            Pkg.Registry.update("General")
+        catch e
+            @warn "Could not update the General registry, using the local copy" exception=e
+        end
+    end'
 
 manifest="Manifest-v$version.toml"
 # examples, examples_3d, test and docs are part of the workspace and use the manifest
@@ -295,6 +331,8 @@ install_env() {
 install_env .
 install_env examples
 install_env examples_3d
+echo "Installing the environment of the plot process of the examples ..."
+julia --startup-file=no --project=examples -e 'using MakieControlPlotsClient; install_worker()'
 if $install_revise; then
     echo "Adding Revise to the global environment ..."
     julia --startup-file=no -e 'using Pkg; Pkg.activate(); Pkg.add("Revise")'
