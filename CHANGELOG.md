@@ -6,6 +6,7 @@ SPDX-License-Identifier: MIT
 #### Changed
 - BREAKING: `calc_azimuth_east` is positive anti-clockwise when seen from above, as `azimuth_east` of KiteUtils 0.14: a kite due north is at +90° instead of -90°.
 - BREAKING: `save_state` writes `elevations`, `azimuths`, `headings`, `courses` and `AoAs`, one entry per wing, instead of the scalars `elevation`, `azimuth`, `heading`, `course` and `AoA`, following `SysState` of KiteUtils 0.14.1. `load_state` also reads the older files.
+- KiteUtils 0.14.1 or newer and KiteGeometry 0.8.3 or newer are required
 
 ### KiteModels v0.14.0 2026-12-27
 #### Added
