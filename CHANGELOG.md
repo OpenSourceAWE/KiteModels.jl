@@ -4,9 +4,23 @@ SPDX-License-Identifier: MIT
 -->
 ### Unreleased
 #### Changed
+- BREAKING: the angles follow the conventions of KiteUtils 0.15. The simulated flights do not change, only the numbers that describe them:
+
+  | Quantity | Before | Now |
+  |---|---|---|
+  | `calc_heading`, `calc_course`; `heading`, `course` and `heading_rate` of `SysState` and of every log written from now on | positive to the left, seen from the ground station; relative to the wind frame | zero towards zenith, positive to the right, independent of the wind direction |
+  | `headings`, `heading_rates` in `settings.yaml` | positive to the left | positive to the right |
+  | `calc_heading(s; upwind_dir_, neg_azimuth)`, `calc_course(s, neg_azimuth)` | accepted | removed, an old call is an error |
+
+  What to do:
+  - change the sign of `headings` and `heading_rates` in your own `settings.yaml`, if they are not zero; there is no error message if you forget it
+  - remove `upwind_dir_` and `neg_azimuth` from the calls of `calc_heading` and `calc_course`
+  - change the sign where you pass a heading or a course to your own controller, or compare it with an old log; `load_log` does not convert old logs
+
+  A positive steering input still turns the kite to the left, which is now a negative heading rate. The parking controller of `examples_3d` uses the new convention, so the `NDI_GAIN` it logs and plots is negative.
 - BREAKING: `calc_azimuth_east` is positive anti-clockwise when seen from above, as `azimuth_east` of KiteUtils 0.14: a kite due north is at +90° instead of -90°.
 - BREAKING: `save_state` writes `elevations`, `azimuths`, `headings`, `courses` and `AoAs`, one entry per wing, instead of the scalars `elevation`, `azimuth`, `heading`, `course` and `AoA`, following `SysState` of KiteUtils 0.14.1. `load_state` also reads the older files.
-- KiteUtils 0.14.1 or newer and KiteGeometry 0.8.3 or newer are required
+- KiteUtils 0.15, KiteGeometry 0.8.4, KitePodModels 0.4.4, WinchModels 0.3.15 and AtmosphericModels 0.3.15 or newer are required
 #### Fixed
 - `bin/install` updates only the General registry and no longer fails if another registry in the Julia depot, e.g. a private one, cannot be reached; if the update of General fails, it prints a warning and continues with the local copy
 - The function `plot_force_speed` in `examples/calc_spectrum.jl` and `examples/plot_pitch_stability.jl` failed, because it used the old field name `force` instead of `winch_force`

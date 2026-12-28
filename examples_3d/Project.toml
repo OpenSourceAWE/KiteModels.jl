@@ -24,6 +24,6 @@ KiteModels = {path = ".."}
 
 [compat]
 KiteModels = "0.14"
-KiteViewers = "0.7"
+KiteViewers = "0.7.2"
 MakieControlPlots = "0.1.4"
 julia = "1.13, 1.14"
