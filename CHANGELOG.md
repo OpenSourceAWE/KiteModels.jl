@@ -2,6 +2,12 @@
 SPDX-FileCopyrightText: 2025 Uwe Fechner, Bart van de Lint
 SPDX-License-Identifier: MIT
 -->
+### Unreleased
+#### Changed
+- the tests and the examples in `examples_3d` need KiteViewers 0.8, which shows the heading and the course from -180° to 180°; the default manifests are updated
+#### Fixed
+- `examples_3d/show_kite.jl` failed, because it used the keyword `ned`, which KiteViewers 0.7 removed
+
 ### KiteModels v0.15.0 2026-12-29
 #### Changed
 - BREAKING: the angles follow the conventions of KiteUtils 0.15. The simulated flights do not change, only the numbers that describe them:

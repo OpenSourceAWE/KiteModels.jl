@@ -99,6 +99,6 @@ segments = 6
 state = demo_state_4p(segments+1, 12; azimuth_north = pi-yaw)
 # state.orient = quat2viewer(q)
 state.orient = MVector{4,Float32}(q.w, q.x, q.y, q.z)
-update_system(viewer, state, kite_scale = 0.25; ned = true)
+update_system(viewer, state, kite_scale = 0.25, frame = KS) # `q` is an orientation of the KS frame
 bring_viewer_to_front()
 nothing
