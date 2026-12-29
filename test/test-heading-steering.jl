@@ -54,7 +54,7 @@ spring_lengths(s::KPS4) = [norm(s.pos[sp.p2] - s.pos[sp.p1]) for sp in s.springs
     @testset "KPS3 ignores the heading" begin
         s = new_model(KPS3; heading=30.0)
         @test !isnothing(init!(s))
-        @test calc_heading(s) ≈ 0.0 atol=1e-6
+        @test calc_heading(s; respos=false) ≈ 0.0 atol=1e-6
     end
 
     @testset "$(nameof(Model)), steering 10%" for Model in (KPS3, KPS4)
