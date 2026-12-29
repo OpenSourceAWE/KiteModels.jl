@@ -55,6 +55,27 @@ end
 
 @testset verbose=true "Test roll, pitch, yaw, azimuth, elevation and heading..." begin
 
+# The nose is turned by psi from zenith to the right as seen from the ground station, and the kite
+# flies nose first, for positions all around the ground station and several wind directions.
+@testset "heading and course of a kite flying nose first, azimuth_east $(azimuth_east)°" for
+        azimuth_east in (0, 50, 90, 200, -70)
+    for elevation in (20, 65), upwind_dir in (-90, 0, 135), psi in (0, 90, -90, 30, -150)
+        phi, beta = deg2rad(azimuth_east), deg2rad(elevation)
+        outward = SVector(cos(beta) * cos(phi), cos(beta) * sin(phi), sin(beta))
+        zenith  = SVector(-sin(beta) * cos(phi), -sin(beta) * sin(phi), cos(beta))
+        right   = outward × zenith
+        nose    = cosd(psi) * zenith + sind(psi) * right
+        s = create_kite_model(nose, -outward × nose, -outward, 100outward, upwind_dir)
+        # the velocities follow the positions in the state vector
+        i = 3 * (length(s.pos) - 1) + KiteModels.state_offset(KiteModels.kite_particle(s))
+        s.trial_y[i+1:i+3] .= 20nose
+        @test s.vel_kite ≈ 20nose
+        @test rad2deg(calc_azimuth_east(s)) ≈ rad2deg(wrap2pi(phi)) atol=1e-4
+        @test rad2deg(wrap2pi(calc_heading(s) - deg2rad(psi))) ≈ 0 atol=1e-4
+        @test rad2deg(wrap2pi(calc_course(s) - deg2rad(psi))) ≈ 0 atol=1e-4
+    end
+end
+
 # Kite at an elevation of 45 degrees and with 0 roll pitch yaw and azimuth. Heading is then 180 degrees"
 @testset "elevation 45" begin
     s = create_kite_model((0, 1, 0), (1, 0, 0), (0, 0, -1), # Orientation

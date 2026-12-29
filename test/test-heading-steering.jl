@@ -73,10 +73,13 @@ spring_lengths(s::KPS4) = [norm(s.pos[sp.p2] - s.pos[sp.p1]) for sp in s.springs
     @testset "KPS4, steering 20%: the kite turns to the left as seen from the ground station" begin
         s = new_model(KPS4; steering=20.0)
         integrator = init!(s)
+        sys_state = SysState(s)
         for _ in 1:40
             next_step!(s, integrator; set_speed=0.0, dt=0.05)
+            KiteModels.update_sys_state!(sys_state, s)
         end
         @test rad2deg(calc_heading(s; respos=false)) < -20.0
+        @test sys_state.heading_rate < 0.0
     end
 end
 nothing
